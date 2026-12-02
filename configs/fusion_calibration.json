@@ -1,0 +1,6 @@
+{
+  "review_risk": 0.426,
+  "reject_risk": 0.7,
+  "chosen_on": "48 synthetic validation documents (seeds 50000-50047), genuine risk distribution",
+  "ocr_available_when_calibrated": false
+}

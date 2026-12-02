@@ -1,0 +1,73 @@
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: local("Atkinson Hyperlegible Next");
+  font-display: swap;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  color: #1b2330;
+  background: #eceef0;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; background: #eceef0; }
+button, input, textarea { font: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid #2d6cdf; outline-offset: 3px; }
+
+.theme-dark {
+  color: #edf1f4;
+  background: #0e1115;
+  --bench: #0e1115;
+  --plate: #171c23;
+  --line: #303943;
+  --ink: #edf1f4;
+  --muted: #a4afbd;
+}
+.theme-contrast {
+  --bench: #000;
+  --plate: #000;
+  --line: #fff;
+  --ink: #fff;
+  --muted: #fff;
+}
+
+@layer components {
+  .bench { background: var(--bench, #eceef0); color: var(--ink, #1b2330); }
+  .plate { background: var(--plate, #fff); border: 1px solid var(--line, #d5d9de); }
+  .eyebrow { color: var(--muted, #5b6675); font-size: 13px; letter-spacing: .04em; }
+  .score { font-variant-numeric: tabular-nums; }
+  .instrument-button { @apply inline-flex h-9 items-center justify-center gap-2 border border-[#D5D9DE] bg-white px-3 text-[13px] text-[#1B2330] transition-colors hover:bg-[#F4F6F7] disabled:cursor-not-allowed disabled:opacity-45; }
+  .theme-dark .instrument-button, .theme-contrast .instrument-button { @apply border-[#303943] bg-[#171C23] text-[#EDF1F4] hover:bg-[#242C36]; }
+  .panel { @apply plate rounded-lg; }
+  .quiet-divider { border-color: var(--line, #d5d9de); }
+  .status-chip { @apply inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[13px] font-medium; }
+}
+
+.heat-legend { background: linear-gradient(90deg, #100c2b 0%, #721f81 35%, #d4485a 65%, #fca50a 85%, #fcffa4 100%); }
+.viewer-grid { background-color: #12161c; background-image: linear-gradient(#202832 1px, transparent 1px), linear-gradient(90deg, #202832 1px, transparent 1px); background-size: 28px 28px; }
+.drop-target { border: 1px dashed #7b8795; }
+.drop-target:hover, .drop-target.is-dragging { border-color: #2d6cdf; background: rgba(45,108,223,.06); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .001ms !important; }
+}
+
+@media print {
+  :root, body, .bench { background: #fff !important; color: #000 !important; }
+  header, footer, button, .instrument-button { display: none !important; }
+  .panel, .plate { border: 1px solid #000 !important; background: #fff !important; box-shadow: none !important; }
+  .viewer-grid { background: #fff !important; }
+  .heat-legend { background: repeating-linear-gradient(90deg, #fff 0 6px, #000 6px 12px) !important; }
+  .recharts-cartesian-grid line { stroke: #000 !important; }
+  .recharts-bar-rectangle path { stroke: #000 !important; }
+  .recharts-line-curve { stroke: #000 !important; }
+  .recharts-symbols { fill: #fff !important; stroke: #000 !important; }
+}

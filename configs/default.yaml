@@ -1,0 +1,111 @@
+seed: 42
+document_types:
+  - aadhaar
+  - pan
+  - passport
+  - driving_licence
+thresholds:
+  review_risk: 0.5
+  reject_risk: 0.8
+pipeline:
+  max_reasons: 5
+quality:
+  # Retake is decided by blur, glare hotspots, and resolution only. Photocopy and
+  # screen-recapture heuristics are experimental and never trigger a retake alone.
+  # Thresholds were checked on synthetic documents; real-photo calibration is pending.
+  minimum_resolution: 400
+  blur_score: 0.8
+  glare_score: 0.15
+  low_resolution_score: 0.5
+deep_forensics:
+  epochs: 10
+  batch_size: 4
+  learning_rate: 0.001
+  patience: 3
+  image_size: [128, 128]
+models:
+  device: cpu
+  max_image_side: 1600
+  enabled:
+    paddleocr: false
+    pp_doclayoutv3: false
+    trufor: false
+    ngiml: false
+    insightface_buffalo_l: false
+  weights:
+    paddleocr_detection: weights/paddleocr/det
+    paddleocr_recognition: weights/paddleocr/rec
+    pp_doclayoutv3: weights/pp_doclayoutv3/model.pdmodel
+    trufor: weights/trufor/trufor.pth
+    ngiml: weights/ngiml/CASIA2-EffNet-42.pt
+    insightface_buffalo_l: weights/insightface/models/buffalo_l
+  trufor_repo: null
+  ngiml:
+    repo_id: juhenes/ngiml
+    checkpoint: CASIA2-EffNet-42.pt
+    inference_repo: null
+    max_image_side: 1600
+face:
+  model: buffalo_l
+  weights: weights/insightface/models/buffalo_l
+  providers: [CPUExecutionProvider]
+  min_face_size: 32
+  detection_size: [640, 640]
+ocr:
+  engine: easyocr
+  languages: [en]
+  max_image_side: 1600
+  device: cpu
+  model: PP-OCRv5
+  use_doc_orientation_classify: false
+  use_doc_unwarping: false
+  use_textline_orientation: false
+baselines:
+  seed: 42
+  image_size: 64
+  epochs: 1
+  batch_size: 4
+  learning_rate: 0.001
+  device: cpu
+  document_type: unknown
+fusion:
+  strategy: weighted_average
+  calibration: platt
+  confidence_threshold: 0.35
+  minimum_evidence_coverage: 0.35
+  feature_modules:
+    - quality
+    - ocr
+    - forensics
+    - layout
+    - codes
+    - face
+    - metadata
+    - presentation
+    - paddleocr
+    - trufor
+    - ngiml
+    - insightface
+    - ppdoclayout
+  ablation_modules: [paddleocr, trufor, ngiml, insightface, ppdoclayout]
+  enabled_modules:
+    - quality
+    - ocr
+    - forensics
+    - layout
+    - codes
+    - face
+    - metadata
+    - presentation
+  weights:
+    quality: 0.15
+    ocr: 0.15
+    forensics: 0.55
+    layout: 0.15
+    codes: 0.15
+    face: 0.15
+    metadata: 0.05
+    presentation: 0.05
+    trufor: 0.0
+    ngiml: 0.0
+    ppdoclayout: 0.0

@@ -1,0 +1,19 @@
+experiment_id: proposal_full
+output_root: results
+seed: 42
+manifest: data/manifest.csv
+bootstrap_samples: 1000
+real_mix_fraction: 0.1
+ablation_modules: [quality, ocr, forensics, layout, codes, face, metadata, presentation]
+protocols:
+  - random_stratified
+  - leave_attack_out
+  - leave_document_type_out
+  - synthetic_train_real_test
+baselines:
+  image_size: 64
+  epochs: 1
+  batch_size: 4
+  learning_rate: 0.001
+  device: cpu
+  document_type: unknown

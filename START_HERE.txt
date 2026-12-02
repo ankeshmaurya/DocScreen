@@ -1,0 +1,24 @@
+DocScreen - how to run (Windows)
+
+1. Extract this zip. Open the folder "DocScreen" in VS Code.
+   (Do NOT use your old "Capstone Project" folder; this one has all the fixes.)
+
+2. Open a terminal inside the DocScreen folder and run:
+
+     python -m venv .venv
+     .venv\Scripts\activate
+     pip install -r requirements.txt
+     python scripts\warm_models.py
+     .\run_app.bat      (PowerShell needs the .\ in front)
+
+   Then open http://localhost:8000 in your browser.
+
+   If "pip install -r requirements.txt" is too slow, use this smaller install
+   instead (everything works except OCR, which shows "Not checked"):
+
+     pip install "numpy<2" opencv-python Pillow PyYAML scikit-learn scikit-image lightgbm fastapi uvicorn python-multipart matplotlib httpx pytest
+     .\run_app.bat
+
+3. In the page, open "Try a sample" and pick genuine, splice or blurry_genuine.
+
+Read docs\DEMO_GUIDE.md for the demo script and docs\status.md for what is verified.

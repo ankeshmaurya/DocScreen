@@ -1,0 +1,17 @@
+services:
+  api:
+    build: .
+    command: uvicorn docscreen.api.main:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    environment:
+      DOCSCREEN_FRONTEND_ORIGIN: http://localhost:3000
+      DOCSCREEN_STORAGE_TTL_SECONDS: "1800"
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    ports:
+      - "3000:80"
+    depends_on:
+      - api

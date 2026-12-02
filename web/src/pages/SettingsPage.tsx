@@ -1,0 +1,20 @@
+import React from "react";
+import { ArrowLeft, Keyboard, Moon, ShieldCheck, Sun } from "lucide-react";
+import { useScreenStore } from "../store";
+
+const modules = ["quality", "ocr", "forensics", "layout", "codes", "face", "metadata", "presentation"];
+export default function SettingsPage({ onBack }: { onBack: () => void }) {
+  const { theme, setTheme } = useScreenStore();
+  const [enabled, setEnabled] = React.useState<Record<string, boolean>>(() => JSON.parse(localStorage.getItem("docscreen-modules") ?? "{}"));
+  const [mask, setMask] = React.useState(() => localStorage.getItem("docscreen-mask-pii") !== "false");
+  const toggle = (name: string) => setEnabled((current) => {
+    const activeCount = modules.filter((item) => current[item] !== false).length;
+    if (current[name] !== false && activeCount <= 1) return current;
+    const next = { ...current, [name]: current[name] === false };
+    localStorage.setItem("docscreen-modules", JSON.stringify(next));
+    return next;
+  });
+  const toggleMask = () => { const next = !mask; setMask(next); localStorage.setItem("docscreen-mask-pii", String(next)); };
+  return <div className="bench min-h-screen"><header className="border-b border-[#D5D9DE] bg-[var(--plate,#fff)]"><div className="mx-auto flex max-w-[900px] items-center gap-3 px-4 py-4"><button className="instrument-button" onClick={onBack}><ArrowLeft size={16} /> Back to bench</button><h1 className="text-[22px] font-semibold">Settings</h1></div></header><main className="mx-auto max-w-[900px] space-y-6 px-4 py-8"><section className="panel p-5"><h2 className="text-[17px] font-semibold">Evidence modules</h2><p className="mt-1 text-[14px] text-[#5B6675]">These preferences are saved on this browser and are sent as review preferences when supported by the service.</p><div className="mt-4 grid gap-2 sm:grid-cols-2">{modules.map((module) => <label key={module} className="flex items-center justify-between border border-[#D5D9DE] p-3 text-[14px] capitalize"><span>{module.replaceAll("_", " ")}</span><input type="checkbox" checked={enabled[module] !== false} onChange={() => toggle(module)} aria-label={`Enable ${module}`} /></label>)}</div></section><section className="panel p-5"><h2 className="text-[17px] font-semibold">Appearance and privacy</h2><div className="mt-4 grid gap-3"><div className="flex flex-wrap gap-2"><button className={`instrument-button ${theme === "light" ? "border-[#1B2330]" : ""}`} onClick={() => setTheme("light")}><Sun size={16} /> Light</button><button className={`instrument-button ${theme === "dark" ? "border-[#1B2330]" : ""}`} onClick={() => setTheme("dark")}><Moon size={16} /> Dark</button><button className={`instrument-button ${theme === "contrast" ? "border-[#1B2330]" : ""}`} onClick={() => setTheme("contrast")}><ShieldCheck size={16} /> High contrast</button></div><label className="flex items-center justify-between border border-[#D5D9DE] p-3 text-[14px]"><span><span className="block font-semibold">Mask PII by default</span><span className="text-[#5B6675]">Document values remain masked until explicitly revealed.</span></span><input type="checkbox" checked={mask} onChange={toggleMask} /></label></div></section>  <section className="panel p-5"><h2 className="flex items-center gap-2 text-[17px] font-semibold"><Keyboard size={18} /> Keyboard shortcuts</h2><ul className="mt-4 grid gap-2 text-[14px] sm:grid-cols-2"><Shortcut keyName="+" action="Zoom in" /><Shortcut keyName="-" action="Zoom out" /><Shortcut keyName="O" action="Toggle evidence overlay" /><Shortcut keyName="C" action="Compare original and overlay" /><Shortcut keyName="N / P" action="Next or previous region" /><Shortcut keyName="?" action="Open shortcut help" /></ul></section></main></div>;
+}
+  function Shortcut({ keyName, action }: { keyName: string; action: string }) { return <li className="flex list-none items-center justify-between border-b border-[#D5D9DE] py-2"><kbd className="border border-[#D5D9DE] px-2 py-1 text-[12px]">{keyName}</kbd><span className="text-[#5B6675]">{action}</span></li>; }
